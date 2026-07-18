@@ -1,0 +1,480 @@
+/* Design notes: warm neutral background, one accent color per sense so the
+   detail view reads as five distinct "channels" at a glance. Everything is
+   plain CSS (no preprocessor) so it's easy to tweak colors/spacing directly. */
+
+:root {
+  --bg: #faf7f2;
+  --surface: #ffffff;
+  --ink: #2b2420;
+  --ink-soft: #6b6058;
+  --border: #e8e0d6;
+  --primary: #b5563f;
+  --primary-ink: #ffffff;
+  --danger: #b3261e;
+
+  --sight: #3b6fb6;
+  --sound: #7c4dab;
+  --smell: #4a9163;
+  --taste: #c07a1e;
+  --touch: #c14f79;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  /* Reserves space above anything scrollIntoView() targets so the sticky
+     topbar never ends up covering it (and eating its clicks). */
+  scroll-padding-top: 80px;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.brand {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.topbar nav {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.btn {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-size: 0.9rem;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: var(--primary-ink);
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--ink);
+}
+
+.btn-danger {
+  background: transparent;
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.btn-small {
+  padding: 0.3rem 0.7rem;
+  font-size: 0.8rem;
+}
+
+.app {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+/* ---------- List view ---------- */
+
+.list-toolbar {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.list-toolbar input,
+.list-toolbar select {
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.9rem;
+  background: var(--surface);
+}
+
+#search-input {
+  flex: 1;
+}
+
+.memory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 1rem;
+}
+
+.memory-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.memory-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+}
+
+.card-photo {
+  height: 140px;
+  background-size: cover;
+  background-position: center;
+  background-color: #efe8dd;
+}
+
+.card-photo-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  color: #c9bfae;
+}
+
+.card-body {
+  padding: 0.85rem 1rem 1rem;
+}
+
+.card-title {
+  margin: 0 0 0.25rem;
+  font-size: 1.05rem;
+}
+
+.card-meta {
+  margin: 0 0 0.5rem;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+.card-senses {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.sense-chip {
+  opacity: 0.25;
+  filter: grayscale(1);
+  font-size: 1rem;
+}
+
+.sense-chip-active {
+  opacity: 1;
+  filter: none;
+}
+
+.empty-state {
+  text-align: center;
+  color: var(--ink-soft);
+  margin-top: 3rem;
+  line-height: 1.6;
+}
+
+.error-text {
+  color: var(--danger);
+}
+
+/* ---------- Form view ---------- */
+
+.form-heading {
+  margin-top: 0;
+}
+
+.memory-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 520px;
+}
+
+.memory-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.memory-form .hint {
+  font-weight: normal;
+  opacity: 0.7;
+}
+
+.memory-form input,
+.memory-form textarea {
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-family: inherit;
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.field-row {
+  display: flex;
+  gap: 1rem;
+}
+
+.field-row label {
+  flex: 1;
+}
+
+.form-actions {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+/* ---------- Detail view ---------- */
+
+.detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.detail-notes {
+  max-width: 55ch;
+  line-height: 1.5;
+}
+
+.detail-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.tag-list {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+}
+
+.tag-pill {
+  background: #efe8dd;
+  color: var(--ink-soft);
+  border-radius: 999px;
+  padding: 0.15rem 0.65rem;
+  font-size: 0.78rem;
+}
+
+.sense-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.sense-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  border-left: 4px solid var(--border);
+}
+
+.sense-section[data-sense="sight"] { border-left-color: var(--sight); }
+.sense-section[data-sense="sound"] { border-left-color: var(--sound); }
+.sense-section[data-sense="smell"] { border-left-color: var(--smell); }
+.sense-section[data-sense="taste"] { border-left-color: var(--taste); }
+.sense-section[data-sense="touch"] { border-left-color: var(--touch); }
+
+.sense-section h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+}
+
+.media-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+}
+
+.media-item {
+  position: relative;
+  margin: 0;
+  width: 140px;
+}
+
+.media-item img {
+  width: 140px;
+  height: 140px;
+  object-fit: cover;
+  border-radius: 8px;
+  display: block;
+}
+
+.media-item-audio {
+  width: 220px;
+}
+
+.media-item-audio audio {
+  width: 100%;
+}
+
+.media-item figcaption {
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+  margin-top: 0.25rem;
+  word-break: break-word;
+}
+
+.remove-btn {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  font-size: 0.7rem;
+  line-height: 1;
+}
+
+.media-item-audio .remove-btn {
+  position: static;
+  margin-left: 0.5rem;
+  border-radius: 6px;
+  width: auto;
+  height: auto;
+  padding: 0.2rem 0.5rem;
+}
+
+.media-upload-form,
+.text-entry-form {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.media-upload-form input[type="file"] {
+  font-size: 0.8rem;
+  max-width: 180px;
+}
+
+.caption-input,
+.desc-input,
+.tag-input {
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 0.85rem;
+}
+
+.desc-input {
+  flex: 1;
+  min-width: 180px;
+}
+
+.tag-input {
+  width: 110px;
+}
+
+.record-btn.recording {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.intensity-label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+
+.text-entry-list {
+  list-style: none;
+  margin: 0 0 0.85rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.text-entry {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.9rem;
+  padding: 0.4rem 0.6rem;
+  background: var(--bg);
+  border-radius: 8px;
+}
+
+.entry-tag {
+  font-weight: 600;
+  font-size: 0.78rem;
+  background: #efe8dd;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+}
+
+.entry-desc {
+  flex: 1;
+}
+
+.entry-intensity {
+  font-size: 0.75rem;
+  letter-spacing: 1px;
+  color: var(--ink-soft);
+}
+
+/* .remove-btn defaults to position:absolute for floating over photo
+   thumbnails; text entries have no positioned ancestor to anchor to, so
+   without this override the button would render near the page's top-left
+   instead of inline in its row. */
+.text-entry .remove-btn {
+  position: static;
+  margin-left: auto;
+  border-radius: 6px;
+  width: auto;
+  height: auto;
+  padding: 0.2rem 0.5rem;
+}
+
+@media (max-width: 600px) {
+  .topbar {
+    flex-direction: column;
+    gap: 0.6rem;
+    align-items: flex-start;
+  }
+  .field-row {
+    flex-direction: column;
+  }
+}

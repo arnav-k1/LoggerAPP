@@ -1,0 +1,10 @@
+node_modules/
+data/*.json
+data/*.corrupt-*
+uploads/photos/*
+uploads/audio/*
+!uploads/photos/.gitkeep
+!uploads/audio/.gitkeep
+*.log
+.DS_Store
+.claude/

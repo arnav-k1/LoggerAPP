@@ -1,0 +1,17 @@
+{
+  "name": "sensory-memory-log",
+  "version": "0.1.0",
+  "description": "Log memories through every sense - sight, sound, smell, taste, and touch.",
+  "main": "server/index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2",
+    "multer": "^2.0.1",
+    "nanoid": "^3.3.7"
+  }
+}

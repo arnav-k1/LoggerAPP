@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sensory Memory Log</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a href="#/" class="brand">🌊 Sensory Memory Log</a>
+    <nav>
+      <a href="#/" class="btn btn-ghost">All memories</a>
+      <a href="#/new" class="btn btn-primary">+ New memory</a>
+    </nav>
+  </header>
+
+  <main id="app" class="app"></main>
+
+  <!-- Reusable <template> blocks for each view. app.js clones + fills these
+       instead of building every element with string concatenation. -->
+  <template id="tpl-list">
+    <section class="view view-list">
+      <div class="list-toolbar">
+        <input type="search" id="search-input" placeholder="Search title, notes, tags..." />
+        <select id="sense-filter">
+          <option value="">Any sense</option>
+          <option value="sight">👁️ Sight</option>
+          <option value="sound">👂 Sound</option>
+          <option value="smell">👃 Smell</option>
+          <option value="taste">👅 Taste</option>
+          <option value="touch">✋ Touch</option>
+        </select>
+      </div>
+      <div id="memory-grid" class="memory-grid"></div>
+      <p id="empty-state" class="empty-state" hidden>
+        No memories yet. Capture what a moment looked, sounded, smelled, tasted, and felt like —
+        <a href="#/new">start with your first one</a>.
+      </p>
+    </section>
+  </template>
+
+  <template id="tpl-card">
+    <a class="memory-card" href="#">
+      <div class="card-photo"></div>
+      <div class="card-body">
+        <h3 class="card-title"></h3>
+        <p class="card-meta"></p>
+        <div class="card-senses"></div>
+      </div>
+    </a>
+  </template>
+
+  <template id="tpl-form">
+    <section class="view view-form">
+      <h2 class="form-heading"></h2>
+      <form id="memory-form" class="memory-form">
+        <label>Title
+          <input type="text" name="title" required placeholder="A day at Galveston beach" />
+        </label>
+        <div class="field-row">
+          <label>Date
+            <input type="date" name="date" />
+          </label>
+          <label>Location
+            <input type="text" name="location" placeholder="Galveston, TX" />
+          </label>
+        </div>
+        <label>Notes
+          <textarea name="notes" rows="3" placeholder="Anything else worth remembering..."></textarea>
+        </label>
+        <label>Tags <span class="hint">(comma separated)</span>
+          <input type="text" name="tags" placeholder="beach, summer, family" />
+        </label>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Save memory</button>
+          <a href="#/" class="btn btn-ghost">Cancel</a>
+        </div>
+      </form>
+    </section>
+  </template>
+
+  <template id="tpl-detail">
+    <section class="view view-detail">
+      <div class="detail-header">
+        <div>
+          <h2 id="detail-title"></h2>
+          <p id="detail-meta" class="card-meta"></p>
+          <p id="detail-notes" class="detail-notes"></p>
+          <div id="detail-tags" class="tag-list"></div>
+        </div>
+        <div class="detail-actions">
+          <button id="edit-memory-btn" class="btn btn-ghost">Edit details</button>
+          <button id="delete-memory-btn" class="btn btn-danger">Delete memory</button>
+        </div>
+      </div>
+
+      <div class="sense-sections" id="sense-sections"></div>
+    </section>
+  </template>
+
+  <!-- One section per sense, rendered once per sense-type into #sense-sections -->
+  <template id="tpl-sense-media">
+    <div class="sense-section" data-sense="">
+      <h3></h3>
+      <div class="media-grid"></div>
+      <form class="media-upload-form">
+        <input type="file" required />
+        <input type="text" class="caption-input" placeholder="Caption (optional)" />
+        <button type="submit" class="btn btn-primary btn-small">Add</button>
+        <button type="button" class="btn btn-ghost btn-small record-btn" hidden>● Record</button>
+      </form>
+    </div>
+  </template>
+
+  <template id="tpl-media-item-photo">
+    <figure class="media-item">
+      <img />
+      <figcaption></figcaption>
+      <button class="remove-btn" title="Remove">✕</button>
+    </figure>
+  </template>
+
+  <template id="tpl-media-item-audio">
+    <figure class="media-item media-item-audio">
+      <audio controls></audio>
+      <figcaption></figcaption>
+      <button class="remove-btn" title="Remove">✕</button>
+    </figure>
+  </template>
+
+  <template id="tpl-sense-text">
+    <div class="sense-section" data-sense="">
+      <h3></h3>
+      <ul class="text-entry-list"></ul>
+      <form class="text-entry-form">
+        <input type="text" class="desc-input" placeholder="Describe it (e.g. salty sea air)" required />
+        <input type="text" class="tag-input" placeholder="Short tag (optional)" />
+        <label class="intensity-label">Intensity
+          <input type="range" min="1" max="5" value="3" class="intensity-input" />
+        </label>
+        <button type="submit" class="btn btn-primary btn-small">Add</button>
+      </form>
+    </div>
+  </template>
+
+  <template id="tpl-text-entry">
+    <li class="text-entry">
+      <span class="entry-tag"></span>
+      <span class="entry-desc"></span>
+      <span class="entry-intensity"></span>
+      <button class="remove-btn" title="Remove">✕</button>
+    </li>
+  </template>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/recorder.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
